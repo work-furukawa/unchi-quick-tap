@@ -65,6 +65,15 @@ test('停止状態ならunlockのたびに復帰を試み、作り直さない',
   assert.equal(log.resumed, 2);
 });
 
+test('停止中の音は、復帰時にまとめて鳴らないよう捨てる', () => {
+  const { log, FakeAudioContext } = fakeAudio({ state: 'suspended' });
+  const sound = createSound(FakeAudioContext);
+  sound.unlock();
+  sound.pop('big');
+  sound.miss();
+  assert.equal(log.started, 0);
+});
+
 test('音が使えない環境でも例外を出さない', async () => {
   class Unavailable { constructor() { throw new Error('no audio device'); } }
   const rejected = fakeAudio({ state: 'suspended', resume: () => Promise.reject(new Error('blocked')) });

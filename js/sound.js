@@ -9,7 +9,8 @@ export function createSound(
   let ctx = null;
 
   function play({ type, from, to, duration, lowpass }) {
-    if (!sound.enabled || !ctx) return;
+    // 停止中に予約した音は復帰時に重なって鳴るので、鳴らせるときだけ予約する
+    if (!sound.enabled || ctx?.state !== 'running') return;
     try {
       const now = ctx.currentTime;
       const end = now + duration;

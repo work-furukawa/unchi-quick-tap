@@ -12,7 +12,8 @@ function memoryBackend(initial = {}) {
 const fail = () => { throw new Error('storage unavailable'); };
 
 test('ベストは更新時だけ保存され、難易度ごとに独立', () => {
-  const s = createStorage(() => memoryBackend());
+  const backend = memoryBackend();
+  const s = createStorage(() => backend);
   assert.equal(s.getBest('easy'), null);
   assert.equal(s.submit('easy', 0), false);
   assert.equal(s.getBest('easy'), null);
@@ -36,9 +37,20 @@ test('ベストと音の設定は次に開いたときも残る', () => {
   assert.equal(createStorage(() => backend).getSound(), true);
 });
 
+test('別のタブで出た高いベストを、低い得点で上書きしない', () => {
+  const backend = memoryBackend();
+  const tabA = createStorage(() => backend);
+  const tabB = createStorage(() => backend);
+  tabA.submit('easy', 50);
+  tabB.submit('easy', 100);
+  assert.equal(tabA.submit('easy', 60), false);
+  assert.equal(tabA.getBest('easy'), 100);
+});
+
 test('壊れたベストはなしとして扱い、上書きできる', () => {
   for (const bad of ['abc', '-5', '', '1.5', 'Infinity', 'null']) {
-    const s = createStorage(() => memoryBackend({ 'unchi-quick-tap:best:easy': bad }));
+    const backend = memoryBackend({ 'unchi-quick-tap:best:easy': bad });
+    const s = createStorage(() => backend);
     assert.equal(s.getBest('easy'), null, bad);
     assert.equal(s.submit('easy', 3), true, bad);
     assert.equal(s.getBest('easy'), 3, bad);

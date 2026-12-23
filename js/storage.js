@@ -3,22 +3,26 @@ const PREFIX = 'unchi-quick-tap:';
 /** localStorageが使えない環境(プライベートモード等)では、開いている間だけメモリに保持する */
 export function createStorage(getBackend = () => globalThis.localStorage) {
   const memory = new Map();
+  const unsaved = new Set(); // 保存に失敗し、メモリの値の方が新しいキー
 
   function read(key) {
-    if (memory.has(key)) return memory.get(key);
-    try {
-      return getBackend().getItem(PREFIX + key);
-    } catch {
-      return null;
+    if (!unsaved.has(key)) {
+      try {
+        return getBackend().getItem(PREFIX + key);
+      } catch {
+        // メモリの値を使う
+      }
     }
+    return memory.get(key) ?? null;
   }
 
   function write(key, value) {
     memory.set(key, value);
     try {
       getBackend().setItem(PREFIX + key, value);
+      unsaved.delete(key);
     } catch {
-      // メモリ上の値で続ける
+      unsaved.add(key);
     }
   }
 
