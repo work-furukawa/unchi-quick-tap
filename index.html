@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>うんちクイックタップ</title>
+  <meta name="description" content="消える前にタップ! 1〜3分で遊べる、うんちをはじけさせるゲーム">
+  <meta name="theme-color" content="#bfe8df">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💩</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="title">
+    <button type="button" class="sound-toggle"></button>
+    <div class="title-art" id="title-art"></div>
+    <h1>うんち<br>クイックタップ</h1>
+    <p class="lead">消える前にタップ! 3回のがすとおしまい</p>
+    <div class="levels" id="levels"></div>
+  </main>
+
+  <main id="game" hidden>
+    <header class="hud">
+      <p class="score"><span id="score">0</span>点</p>
+      <p class="hearts" id="hearts" role="img"></p>
+      <button type="button" class="sound-toggle"></button>
+    </header>
+    <div id="field">
+      <div id="flash"></div>
+      <p id="countdown" hidden></p>
+    </div>
+    <button type="button" id="resume" class="overlay" hidden>タップで再開</button>
+    <section id="result" class="overlay" hidden>
+      <div class="card">
+        <h2>ゲームオーバー</h2>
+        <p class="result-level" id="result-level"></p>
+        <p class="result-score"><span id="result-score"></span>点</p>
+        <p class="result-best" id="result-best"></p>
+        <button type="button" class="primary" id="retry">もう一度</button>
+        <button type="button" id="to-title">難易度を選ぶ</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
