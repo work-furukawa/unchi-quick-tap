@@ -74,3 +74,15 @@ for (const [name, getBackend] of Object.entries(broken)) {
     assert.equal(s.getSound(), false);
   });
 }
+
+test('きせかえの選択は残り、ない値や知らない値なら先頭になる', () => {
+  const backend = memoryBackend();
+  const ids = ['toilet', 'park', 'lake'];
+  const s = createStorage(() => backend);
+  assert.equal(s.getChoice('background', ids), 'toilet');
+  s.setChoice('background', 'lake');
+  assert.equal(createStorage(() => backend).getChoice('background', ids), 'lake');
+  assert.equal(s.getChoice('effect', ['none', 'explode']), 'none');
+  s.setChoice('background', 'moon');
+  assert.equal(s.getChoice('background', ids), 'toilet');
+});
