@@ -44,6 +44,9 @@ const DESIGNS = [
   { name: '虹色', colors: ['#5cc8f2', '#ffd84d', '#ff7fa5'], face: EYES + SMILE + CHEEKS },
 ];
 
+/** いちばん面積の広い下段の色 */
+export const unchiColor = (design) => DESIGNS[design].colors[0];
+
 export function unchiSvg(design) {
   const { colors, face } = DESIGNS[design];
   const outline = `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`;

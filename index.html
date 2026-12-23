@@ -11,12 +11,26 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <div id="backdrop"></div>
+
   <main id="title">
     <button type="button" class="sound-toggle"></button>
+    <button type="button" id="open-closet">きせかえ</button>
     <div class="title-art" id="title-art"></div>
     <h1>うんち<br>クイックタップ</h1>
     <p class="lead">消える前にタップ! 3回のがすとおしまい</p>
     <div class="levels" id="levels"></div>
+  </main>
+
+  <main id="closet" hidden>
+    <div class="card">
+      <h2>きせかえ</h2>
+      <h3 id="background-label">背景</h3>
+      <div class="choices" id="backgrounds" role="group" aria-labelledby="background-label"></div>
+      <h3 id="effect-label">こわしたときの演出</h3>
+      <div class="choices" id="effects" role="group" aria-labelledby="effect-label"></div>
+      <button type="button" class="primary" id="close-closet">とじる</button>
+    </div>
   </main>
 
   <main id="game" hidden>

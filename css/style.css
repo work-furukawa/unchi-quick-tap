@@ -16,12 +16,19 @@ body {
   color: var(--ink);
   font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic UI", system-ui, sans-serif;
   font-weight: 700;
-  /* トイレのタイル */
+}
+
+/* トイレのタイル。ほかの背景は #backdrop のSVGがこの上を覆う */
+body, .swatch[data-option="toilet"] {
+  --size: 48px;
+  --line: 3px;
   background:
-    linear-gradient(var(--grout) 3px, transparent 3px) 0 0 / 48px 48px,
-    linear-gradient(90deg, var(--grout) 3px, transparent 3px) 0 0 / 48px 48px,
+    linear-gradient(var(--grout) var(--line), transparent var(--line)) 0 0 / var(--size) var(--size),
+    linear-gradient(90deg, var(--grout) var(--line), transparent var(--line)) 0 0 / var(--size) var(--size),
     var(--tile);
 }
+#backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#backdrop svg { display: block; width: 100%; height: 100%; }
 
 main {
   height: 100%; /* dvh非対応のブラウザ用 */
@@ -45,7 +52,7 @@ button:active { transform: translateY(4px); box-shadow: none; }
 button:focus-visible { outline: 4px solid #1769d2; outline-offset: 3px; }
 button:disabled { cursor: default; opacity: .5; }
 
-.sound-toggle { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.sound-toggle, #open-closet { min-height: 44px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
 
 /* タイトル */
 #title {
@@ -57,6 +64,7 @@ button:disabled { cursor: default; opacity: .5; }
 }
 #title::before, #title::after { content: ""; flex: 1 0 16px; }
 #title .sound-toggle { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+#open-closet { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); }
 .title-art { width: 120px; height: 120px; flex: none; }
 h1 { font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1.15; text-align: center; }
 .lead { margin: 12px 16px 20px; font-size: 15px; text-align: center; }
@@ -68,6 +76,21 @@ h1 { font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1.15; te
 .level:nth-child(3) { background: #ffc98a; }
 .level:nth-child(4) { background: #ffa3ae; }
 .level:nth-child(5) { background: #d3b0f5; }
+
+/* きせかえ */
+#closet { display: grid; overflow-y: auto; }
+#closet .card { width: min(420px, 100% - 24px); margin: auto; }
+.card h3 { font-size: 15px; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card .choice { display: grid; gap: 4px; margin: 0; padding: 5px 5px 6px; font-size: 14px; }
+.choice[aria-pressed="true"] { background: var(--yellow); box-shadow: 0 0 0 3px var(--ink); }
+.choice[aria-pressed="true"]:active { transform: none; }
+.swatch { position: relative; display: grid; place-items: center; height: 58px; overflow: hidden; border-radius: 8px; }
+.swatch[data-option="toilet"] { --size: 16px; --line: 1px; }
+.swatch svg { grid-area: 1 / 1; width: 100%; height: 58px; }
+#effects .swatch { background: var(--tile); }
+#effects .swatch svg:last-child { width: 30px; height: 30px; }
+#effects .swatch[data-option="squash"] svg:last-child { transform: translateY(12px) scale(1.4, .35); }
 
 /* プレイ中 */
 #game { position: relative; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
@@ -103,8 +126,14 @@ h1 { font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1.15; te
 
 .effect { pointer-events: none; z-index: 20; }
 .effect > * { grid-area: 1 / 1; }
-.effect svg { animation: burst .28s ease-out forwards; }
-.effect.missed svg { animation: sink .35s ease-in forwards; }
+.effect > svg { animation: burst .28s ease-out forwards; }
+.effect.squash > svg { transform-origin: 50% 93%; animation: squash .5s ease-out forwards; }
+.effect > svg.lines { overflow: visible; animation: none; }
+.lines .blast, .lines .rays { transform-origin: 50px 50px; animation: blast .4s ease-out forwards; }
+.lines .rays { animation: rays .5s ease-out forwards; }
+.lines .puddle { transform-origin: 50px 72px; animation: puddle .55s ease-out forwards; }
+.lines .drops { transform-origin: 50px 72px; animation: drops .5s ease-out forwards; }
+.effect.missed > svg { animation: sink .35s ease-in forwards; }
 .effect b {
   font-size: 28px;
   font-weight: 900;
@@ -134,6 +163,11 @@ h1 { font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1.15; te
 @keyframes appear { from { transform: scale(0); } 70% { transform: scale(1.15); } }
 @keyframes blink { 50% { opacity: .3; } }
 @keyframes burst { 40% { transform: scale(1.35, .8); } to { transform: scale(1.8); opacity: 0; } }
+@keyframes squash { 25%, 65% { transform: scale(1.4, .25); opacity: 1; } to { transform: scale(1.45, .2); opacity: 0; } }
+@keyframes blast { from { transform: scale(.3); } 35%, 55% { transform: scale(1.1); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+@keyframes rays { from { transform: scale(.5); } 60% { opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes puddle { from { transform: scale(.3); } 25%, 65% { transform: scale(1); opacity: 1; } to { opacity: 0; } }
+@keyframes drops { from { transform: scale(.2); } 60% { opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
 @keyframes sink { to { transform: scale(.3); opacity: 0; } }
 @keyframes rise { to { transform: translateY(-44px); opacity: 0; } }
 @keyframes flash { from { opacity: .4; } }
@@ -175,7 +209,7 @@ h1 { font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1.15; te
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .unchi svg, .unchi.expiring svg, .effect svg, .effect b, #flash.on, #countdown span { animation: none; }
+  .unchi svg, .unchi.expiring svg, .effect > svg, .effect b, .lines *, #flash.on, #countdown span { animation: none !important; }
   .unchi.expiring svg { opacity: .45; }
-  .effect svg { display: none; }
+  .effect > svg:not(.lines) { display: none; }
 }

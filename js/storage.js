@@ -38,6 +38,12 @@ export function createStorage(getBackend = () => globalThis.localStorage) {
       write(`best:${levelId}`, String(score));
       return true;
     },
+    /** 保存値がない、または選択肢にないときは先頭の選択肢を返す */
+    getChoice(key, ids) {
+      const id = read(key);
+      return ids.includes(id) ? id : ids[0];
+    },
+    setChoice: (key, id) => write(key, id),
     getSound: () => read('sound') !== 'off',
     setSound: (on) => write('sound', on ? 'on' : 'off'),
   };

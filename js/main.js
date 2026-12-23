@@ -1,19 +1,26 @@
+import { BACKGROUNDS } from './backgrounds.js';
 import { LEVELS, MAX_MISSES } from './config.js';
+import { EFFECTS, effectSvg } from './effects.js';
 import { createGame } from './game.js';
 import { createSound } from './sound.js';
 import { createStorage } from './storage.js';
-import { unchiSvg } from './unchi.js';
+import { unchiColor, unchiSvg } from './unchi.js';
 
 const COUNTDOWN = [['3', 1000], ['2', 1000], ['1', 1000], ['Start!', 600]];
 const EXPIRING_FROM = 0.7; // 寿命のこの割合を過ぎたら点滅
 const EFFECT_MS = 600;
 const RESULT_LOCK_MS = 600;
+const EFFECT_SCALE = 1.8; // うんちの見た目に対する演出の大きさ
 
 const $ = (id) => document.getElementById(id);
 const field = $('field');
 const storage = createStorage();
 const sound = createSound();
 sound.enabled = storage.getSound();
+
+const BACKGROUND_IDS = BACKGROUNDS.map((b) => b.id);
+const EFFECT_IDS = EFFECTS.map((e) => e.id);
+let effectId = storage.getChoice('effect', EFFECT_IDS);
 
 let phase = 'title'; // title | countdown | playing | result
 let paused = false;
@@ -53,18 +60,60 @@ function renderHud() {
   $('hearts').setAttribute('aria-label', `残り${left}回`);
 }
 
+// --- きせかえ ---
+
+function applyBackground(id) {
+  const { svg, theme } = BACKGROUNDS.find((b) => b.id === id);
+  $('backdrop').innerHTML = svg;
+  document.querySelector('meta[name="theme-color"]').content = theme;
+}
+
+function renderChoices(container, options, selected, sample, onSelect) {
+  container.replaceChildren(...options.map((option) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'choice';
+    button.setAttribute('aria-pressed', String(option.id === selected));
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.dataset.option = option.id;
+    swatch.innerHTML = sample(option);
+    button.append(swatch, option.label);
+    button.addEventListener('click', () => {
+      for (const b of container.children) b.setAttribute('aria-pressed', String(b === button));
+      onSelect(option.id);
+    });
+    return button;
+  }));
+}
+
+function renderCloset() {
+  renderChoices($('backgrounds'), BACKGROUNDS, storage.getChoice('background', BACKGROUND_IDS), (b) => b.svg, (id) => {
+    storage.setChoice('background', id);
+    applyBackground(id);
+  });
+  renderChoices($('effects'), EFFECTS, effectId, (e) => effectSvg(e.id, unchiColor(0)) + unchiSvg(0), (id) => {
+    storage.setChoice('effect', id);
+    effectId = id;
+  });
+}
+
+// --- うんち ---
+
 function moveTo(el, item) {
   el.style.left = `${item.x}px`;
   el.style.top = `${item.y}px`;
 }
 
-function drawing(item) {
+function svgElement(source, size) {
   const holder = document.createElement('template');
-  holder.innerHTML = unchiSvg(item.design);
+  holder.innerHTML = source;
   const svg = holder.content.firstChild;
-  svg.style.width = svg.style.height = `${item.size.visual}px`;
+  svg.style.width = svg.style.height = `${size}px`;
   return svg;
 }
+
+const drawing = (item) => svgElement(unchiSvg(item.design), item.size.visual);
 
 function addUnchi(item) {
   const el = document.createElement('div');
@@ -83,6 +132,13 @@ function removeUnchi(item, text, missed) {
   elements.delete(item.id);
   const effect = document.createElement('div');
   effect.className = missed ? 'effect missed' : 'effect';
+  const lines = missed ? '' : effectSvg(effectId, unchiColor(item.design));
+  if (lines) {
+    effect.classList.add(effectId);
+    const el = svgElement(lines, item.size.visual * EFFECT_SCALE);
+    el.classList.add('lines');
+    effect.append(el);
+  }
   const label = document.createElement('b');
   label.textContent = text;
   effect.append(drawing(item), label);
@@ -232,6 +288,15 @@ for (const button of document.querySelectorAll('.sound-toggle')) {
     renderSound();
   });
 }
+$('open-closet').addEventListener('click', () => {
+  renderCloset();
+  $('title').hidden = true;
+  $('closet').hidden = false;
+});
+$('close-closet').addEventListener('click', () => {
+  $('closet').hidden = true;
+  $('title').hidden = false;
+});
 $('retry').addEventListener('click', () => start(level));
 $('to-title').addEventListener('click', showTitle);
 $('resume').addEventListener('click', resume);
@@ -249,6 +314,7 @@ new ResizeObserver(() => {
   }
 }).observe(field);
 
+applyBackground(storage.getChoice('background', BACKGROUND_IDS));
 $('title-art').innerHTML = unchiSvg(0);
 renderSound();
 renderLevels();
