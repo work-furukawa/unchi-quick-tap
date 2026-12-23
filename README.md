@@ -1,6 +1,14 @@
 # うんちクイックタップ
 
-画面に現れるうんちを、消える前にタップして消すゲームです。PCでもスマホでも遊べます。
+画面に現れるうんちを、消える前にタップして消すゲームです。1回1〜3分で遊べます。
+
+**▶ 遊ぶ: https://work-furukawa.github.io/unchi-quick-tap/**
+
+| <img src="img/icon-pc.svg" width="72" alt=""> | <img src="img/icon-phone.svg" width="72" alt=""> |
+|:---:|:---:|
+| PC | スマホ |
+
+PCでもスマホでも、ブラウザだけで遊べます。インストールは不要です。
 
 ## 遊び方
 
